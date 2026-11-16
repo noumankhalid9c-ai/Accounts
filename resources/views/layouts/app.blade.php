@@ -18,6 +18,15 @@
     <!-- Custom CSS -->
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ asset('MADINA-LOGO-3.png') }}">
+
+    <!-- PWA & Desktop App Support -->
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Madina ERP">
+    <link rel="apple-touch-icon" href="{{ asset('assets/icons/icon-192.png') }}">
 </head>
 <body>
     <div class="d-flex" id="wrapper">
@@ -100,6 +109,15 @@
                 sidebar.classList.toggle("show");
             }
         });
+
+        // Register Service Worker for Desktop App
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => {
+                    console.log('SW registration error:', err);
+                });
+            });
+        }
     </script>
     
     @stack('scripts')

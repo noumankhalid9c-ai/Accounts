@@ -62,8 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/roles/{role}/permissions', [\App\Http\Controllers\RoleController::class, 'permissions'])->name('roles.permissions');
     Route::post('/roles/{role}/permissions', [\App\Http\Controllers\RoleController::class, 'updatePermissions'])->name('roles.permissions.update');
 
-    // User Activity Logs
+    // User Activity Logs & Audit Logs
     Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::redirect('/audit-logs', '/activity-logs')->name('audit-logs.index');
 
     // Login History
     Route::get('/login-history', [\App\Http\Controllers\LoginHistoryController::class, 'index'])->name('login-history.index');

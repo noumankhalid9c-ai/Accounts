@@ -14,7 +14,7 @@ class RoleController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('permission:roles.view')->only(['index']);
+        $this->middleware('permission:roles.view')->only(['index', 'show']);
         $this->middleware('permission:roles.create')->only(['create', 'store']);
         $this->middleware('permission:roles.edit')->only(['edit', 'update', 'permissions', 'updatePermissions']);
         $this->middleware('permission:roles.delete')->only(['destroy']);
@@ -24,6 +24,11 @@ class RoleController extends Controller
     {
         $roles = Role::withCount('users')->orderBy('id')->get();
         return view('roles.index', compact('roles'));
+    }
+
+    public function show(Role $role)
+    {
+        return redirect()->route('roles.permissions', $role->id);
     }
 
     public function create()
