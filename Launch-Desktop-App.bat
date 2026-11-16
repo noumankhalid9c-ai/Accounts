@@ -21,7 +21,7 @@ if %errorlevel% neq 0 (
 netstat -ano | findstr /R /C:":8000 .*LISTENING" >nul 2>&1
 if %errorlevel% neq 0 (
     echo [INFO] Starting local application engine...
-    start /b "" "%PHP_CMD%" artisan serve --host=127.0.0.1 --port=8000 >nul 2>&1
+    start /b "" "%PHP_CMD%" artisan serve --host=0.0.0.0 --port=8000 >nul 2>&1
     timeout /t 2 /nobreak >nul
 )
 

@@ -57,34 +57,54 @@ class CleanDeliverySeeder extends Seeder
         DB::statement('SET FOREIGN_KEY_CHECKS = 1');
 
         // 1. USERS & ROLES
-        $admin = DB::table('users')->where('email', 'admin@example.com')->first();
+        $admin = DB::table('users')->where('email', 'admin@madinashareef.com')->first();
         if (!$admin) {
             $adminId = DB::table('users')->insertGetId([
                 'name' => 'Super Administrator',
-                'email' => 'admin@example.com',
-                'password' => Hash::make('password123'),
+                'username' => 'admin',
+                'email' => 'admin@madinashareef.com',
+                'password_hash' => Hash::make('Admin@123456'),
                 'role_id' => 1,
+                'status' => 'Active',
+                'failed_login_attempts' => 0,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
             ]);
         } else {
             $adminId = $admin->id;
-            DB::table('users')->where('id', $adminId)->update(['role_id' => 1]);
+            DB::table('users')->where('id', $adminId)->update([
+                'username' => 'admin',
+                'password_hash' => Hash::make('Admin@123456'),
+                'role_id' => 1,
+                'status' => 'Active',
+                'failed_login_attempts' => 0,
+                'locked_until' => null,
+            ]);
         }
 
         $salesStaff = DB::table('users')->where('email', 'nouman@madinashareef.com')->first();
         if (!$salesStaff) {
             $salesStaffId = DB::table('users')->insertGetId([
                 'name' => 'Nouman Khalid',
+                'username' => 'nouman',
                 'email' => 'nouman@madinashareef.com',
-                'password' => Hash::make('password123'),
+                'password_hash' => Hash::make('Admin@123456'),
                 'role_id' => 4,
+                'status' => 'Active',
+                'failed_login_attempts' => 0,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
             ]);
         } else {
             $salesStaffId = $salesStaff->id;
-            DB::table('users')->where('id', $salesStaffId)->update(['role_id' => 4]);
+            DB::table('users')->where('id', $salesStaffId)->update([
+                'username' => 'nouman',
+                'password_hash' => Hash::make('Admin@123456'),
+                'role_id' => 4,
+                'status' => 'Active',
+                'failed_login_attempts' => 0,
+                'locked_until' => null,
+            ]);
         }
 
         // 2. CLIENT MANAGEMENT
