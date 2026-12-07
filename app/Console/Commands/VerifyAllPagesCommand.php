@@ -112,6 +112,9 @@ class VerifyAllPagesCommand extends Command
             'Airlines Create' => '/airlines/create',
             'Airports Index' => '/airports',
             'Airports Create' => '/airports/create',
+
+            // Desktop Software & Dual Cloud Sync
+            'Desktop App & Sync Center' => '/desktop-app',
         ];
 
         if ($lead) {

@@ -41,10 +41,14 @@
                     <button class="btn btn-light border d-md-none rounded-circle p-2 d-flex align-items-center justify-content-center" id="menu-toggle" style="width: 38px; height: 38px;">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <div class="d-none d-sm-block">
-                        <span class="badge bg-light text-muted border px-3 py-2 rounded-pill fw-medium">
-                            <i class="bi bi-shield-check text-success me-1"></i> System Online
-                        </span>
+                    <div class="d-none d-sm-flex align-items-center gap-2">
+                        <a href="{{ route('desktop-app.index') }}" id="dualSyncPill" class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-medium text-decoration-none" title="View Local & Online Dual Sync Status">
+                            <i class="bi bi-hdd-network text-success me-1" id="dualSyncIcon"></i>
+                            <span id="dualSyncText">Local Saved</span>
+                        </a>
+                        <a href="{{ route('desktop-app.download') }}" id="installAppNavBtn" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" title="Download or Install Desktop Software">
+                            <i class="bi bi-download me-1"></i> <span id="installAppBtnText">Download Software</span>
+                        </a>
                     </div>
                 </div>
                 
@@ -118,6 +122,81 @@
                 });
             });
         }
+
+        // PWA Install Prompt & Software Mode
+        let deferredInstallPrompt = null;
+        const installNavBtn = document.getElementById('installAppNavBtn');
+        const installBtnText = document.getElementById('installAppBtnText');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (installBtnText) {
+                installBtnText.textContent = 'Install Desktop App';
+            }
+        });
+
+        window.triggerDesktopAppInstall = async function () {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+            } else {
+                window.location.href = '{{ route('desktop-app.download') }}';
+            }
+        };
+
+        installNavBtn?.addEventListener('click', function (e) {
+            if (deferredInstallPrompt) {
+                e.preventDefault();
+                window.triggerDesktopAppInstall();
+            }
+        });
+
+        // Dual Local + Online Sync Heartbeat
+        function updateSyncBadge(summary) {
+            const textEl = document.getElementById('dualSyncText');
+            const iconEl = document.getElementById('dualSyncIcon');
+            if (!textEl || !iconEl || !summary) return;
+
+            textEl.textContent = summary.badge_label || 'Local Saved';
+            iconEl.className = 'me-1 ';
+            if (summary.badge_state === 'synced') {
+                iconEl.className += 'bi bi-cloud-check-fill text-success';
+            } else if (summary.badge_state === 'pending') {
+                iconEl.className += 'bi bi-arrow-repeat text-primary';
+            } else if (summary.badge_state === 'offline_queued') {
+                iconEl.className += 'bi bi-wifi-off text-warning';
+            } else {
+                iconEl.className += 'bi bi-hdd-fill text-success';
+            }
+        }
+
+        function refreshSyncStatus(allowAutoPush = false) {
+            fetch('{{ route('desktop-app.status') }}', { headers: { 'Accept': 'application/json' } })
+                .then(r => r.ok ? r.json() : null)
+                .then(summary => {
+                    if (!summary) return;
+                    updateSyncBadge(summary);
+                    if (allowAutoPush && navigator.onLine && summary.sync_enabled && summary.auto_sync_realtime && summary.online_configured && summary.pending_count > 0) {
+                        fetch('{{ route('desktop-app.auto-sync') }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            }
+                        })
+                        .then(r => r.ok ? r.json() : null)
+                        .then(res => { if (res && res.summary) updateSyncBadge(res.summary); })
+                        .catch(() => {});
+                    }
+                })
+                .catch(() => {});
+        }
+
+        window.addEventListener('load', () => refreshSyncStatus(true));
+        window.addEventListener('online', () => refreshSyncStatus(true));
+        setInterval(() => refreshSyncStatus(true), 60000);
     </script>
     
     @stack('scripts')

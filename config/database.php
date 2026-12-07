@@ -63,6 +63,26 @@ return [
             ]) : [],
         ],
 
+        'mysql_online' => [
+            'driver' => 'mysql',
+            'host' => env('ONLINE_DB_HOST', ''),
+            'port' => env('ONLINE_DB_PORT', '3306'),
+            'database' => env('ONLINE_DB_DATABASE', ''),
+            'username' => env('ONLINE_DB_USERNAME', ''),
+            'password' => env('ONLINE_DB_PASSWORD', ''),
+            'unix_socket' => '',
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('ONLINE_MYSQL_ATTR_SSL_CA'),
+                PDO::ATTR_TIMEOUT => 5,
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),

@@ -236,5 +236,17 @@
             </div>
         </div>
         @endif
+
+        <div class="sidebar-section-heading" style="color: #818cf8 !important; font-size: 0.68rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.09em !important; padding: 0.85rem 1.25rem 0.35rem 1.25rem !important;">Software &amp; Backup</div>
+        <div class="nav flex-column mb-3">
+            <a href="{{ route('desktop-app.index') }}" class="nav-link {{ request()->routeIs('desktop-app.*') ? 'active' : '' }}">
+                <i class="bi bi-pc-display-horizontal"></i>
+                <span>Desktop App &amp; Sync</span>
+            </a>
+            <a href="{{ route('desktop-app.download') }}" class="nav-link">
+                <i class="bi bi-cloud-arrow-down-fill"></i>
+                <span>Download Software</span>
+            </a>
+        </div>
     </div>
 </div>

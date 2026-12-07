@@ -14,7 +14,10 @@ if ([string]::IsNullOrWhiteSpace($AppDir)) {
 
 $ShortcutPath = Join-Path $DesktopPath "Madina Shareef ERP.lnk"
 $VbsPath = Join-Path $AppDir "Launch-Desktop-App.vbs"
-$IconPath = Join-Path $AppDir "public\favicon.ico"
+$IconPath = Join-Path $AppDir "public\assets\icons\madina-erp.ico"
+if (-not (Test-Path $IconPath)) {
+    $IconPath = Join-Path $AppDir "public\favicon.ico"
+}
 
 $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = "wscript.exe"

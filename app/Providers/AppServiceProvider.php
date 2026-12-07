@@ -20,5 +20,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Pagination\Paginator::useBootstrapFive();
+
+        if (!app()->runningInConsole() || app()->runningUnitTests()) {
+            \Illuminate\Support\Facades\DB::listen(function ($query) {
+                app(\App\Services\DataSyncService::class)->captureQuery($query->sql, $query->bindings);
+            });
+        }
     }
 }

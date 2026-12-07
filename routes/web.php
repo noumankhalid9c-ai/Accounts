@@ -129,6 +129,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/travel-vouchers/{travel_voucher}/print', [\App\Http\Controllers\TravelVoucherController::class, 'print'])->name('travel-vouchers.print');
 
     Route::get('/settings', [\App\Http\Controllers\SecuritySettingController::class, 'index'])->name('settings.index');
+
+    // Desktop Software & Dual Local/Online Sync Center
+    Route::prefix('desktop-app')->name('desktop-app.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\DesktopAppController::class, 'index'])->name('index');
+        Route::get('/download', [\App\Http\Controllers\DesktopAppController::class, 'downloadPackage'])->name('download');
+        Route::get('/status', [\App\Http\Controllers\DesktopAppController::class, 'status'])->name('status');
+        Route::post('/sync-settings', [\App\Http\Controllers\DesktopAppController::class, 'saveSyncSettings'])->name('sync-settings');
+        Route::post('/generate-token', [\App\Http\Controllers\DesktopAppController::class, 'generateToken'])->name('generate-token');
+        Route::post('/test-connection', [\App\Http\Controllers\DesktopAppController::class, 'testConnection'])->name('test-connection');
+        Route::post('/sync-now', [\App\Http\Controllers\DesktopAppController::class, 'syncNow'])->name('sync-now');
+        Route::post('/auto-sync', [\App\Http\Controllers\DesktopAppController::class, 'autoSync'])->name('auto-sync');
+        Route::post('/backup-now', [\App\Http\Controllers\DesktopAppController::class, 'backupNow'])->name('backup-now');
+        Route::get('/backups/{file}', [\App\Http\Controllers\DesktopAppController::class, 'downloadBackup'])->name('backups.download');
+    });
     
     // Airline Tickets Module
     Route::get('/airline-tickets/dashboard', [\App\Http\Controllers\AirlineTicketController::class, 'dashboard'])->name('airline-tickets.dashboard');
