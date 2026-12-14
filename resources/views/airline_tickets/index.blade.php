@@ -31,7 +31,8 @@
                             <th>Client / Customer</th>
                             <th>PNR</th>
                             <th>Pax Count</th>
-                            <th>Total Amount</th>
+                            <th>Total / Paid / Pending</th>
+                            <th>Payment</th>
                             <th>Status</th>
                             <th class="text-end">Actions</th>
                         </tr>
@@ -45,14 +46,30 @@
                                 @if($ticket->customer_id)
                                     {{ $ticket->customer->name ?? 'N/A' }} <span class="badge bg-info bg-opacity-10 text-info">Retail</span>
                                 @elseif($ticket->b2b_agent_id)
-                                    {{ $ticket->b2bAgent->company_name ?? 'N/A' }} <span class="badge bg-primary bg-opacity-10 text-primary">B2B</span>
+                                    {{ $ticket->b2bAgent->company_name ?? ($ticket->b2bAgent->name ?? 'N/A') }} <span class="badge bg-primary bg-opacity-10 text-primary">B2B</span>
                                 @else
-                                    Unknown
+                                    {{ $ticket->passengers->first()->passenger_name ?? 'Direct' }}
                                 @endif
                             </td>
                             <td><span class="badge bg-light text-dark border">{{ $ticket->pnr ?? 'N/A' }}</span></td>
                             <td>{{ $ticket->passengers_count ?? $ticket->passengers->count() }}</td>
-                            <td class="fw-bold">{{ number_format($ticket->total_fare, 2) }}</td>
+                            <td>
+                                <div class="fw-bold">Rs {{ number_format((float)$ticket->total_fare, 2) }}</div>
+                                <div class="small text-muted">
+                                    Paid: <span class="text-success">{{ number_format((float)$ticket->amount_paid, 0) }}</span> |
+                                    Due: <span class="{{ (float)$ticket->amount_pending > 0 ? 'text-danger fw-semibold' : 'text-success' }}">{{ number_format((float)$ticket->amount_pending, 0) }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                @php $ps = strtolower((string)$ticket->payment_status); @endphp
+                                @if($ps === 'paid')
+                                    <span class="badge bg-success rounded-pill">Paid</span>
+                                @elseif($ps === 'partial')
+                                    <span class="badge bg-warning text-dark rounded-pill">Partial</span>
+                                @else
+                                    <span class="badge bg-danger rounded-pill">Pending</span>
+                                @endif
+                            </td>
                             <td>
                                 @if($ticket->ticket_status == 'Confirmed' || $ticket->ticket_status == 'Issued')
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill">{{ $ticket->ticket_status }}</span>
@@ -85,7 +102,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">No airline tickets found. Click "Add New Ticket" to create one.</td>
+                            <td colspan="9" class="text-center py-4 text-muted">No airline tickets found. Click "Add New Ticket" to create one.</td>
                         </tr>
                         @endforelse
                     </tbody>

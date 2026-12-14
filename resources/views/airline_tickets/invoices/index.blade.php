@@ -20,37 +20,57 @@
                         <th>Invoice Date</th>
                         <th>PNR</th>
                         <th>Client / Agent</th>
-                        <th>Amount</th>
+                        <th>Total Amount</th>
+                        <th>Paid</th>
+                        <th>Pending Due</th>
+                        <th>Payment Status</th>
                         <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($invoices as $invoice)
+                    @php
+                        $tkt = $invoice->ticket;
+                        $ps = strtolower((string)($tkt->payment_status ?? 'pending'));
+                    @endphp
                     <tr>
                         <td class="ps-4 fw-bold text-primary">{{ $invoice->invoice_number }}</td>
                         <td>{{ \Carbon\Carbon::parse($invoice->invoice_date)->format('d M Y') }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ $invoice->ticket->pnr ?? 'N/A' }}</span></td>
+                        <td><span class="badge bg-light text-dark border">{{ $tkt->pnr ?? 'N/A' }}</span></td>
                         <td>
-                            @if($invoice->ticket && $invoice->ticket->customer_id)
-                                <div class="fw-bold">{{ $invoice->ticket->customer->name ?? '' }}</div>
+                            @if($tkt && $tkt->customer_id)
+                                <div class="fw-bold">{{ $tkt->customer->name ?? '' }}</div>
                                 <div class="small text-muted">Direct Client</div>
-                            @elseif($invoice->ticket && $invoice->ticket->b2b_agent_id)
-                                <div class="fw-bold">{{ $invoice->ticket->b2bAgent->company_name ?? '' }}</div>
+                            @elseif($tkt && $tkt->b2b_agent_id)
+                                <div class="fw-bold">{{ $tkt->b2bAgent->company_name ?: ($tkt->b2bAgent->name ?? '') }}</div>
                                 <div class="small text-muted">B2B Agent</div>
                             @else
-                                <span class="text-muted">N/A</span>
+                                <span class="text-muted">Walk-in / Direct</span>
                             @endif
                         </td>
-                        <td class="fw-bold text-success">PKR {{ number_format($invoice->ticket->total_fare ?? 0, 2) }}</td>
+                        <td class="fw-bold">Rs {{ number_format((float)($tkt->total_fare ?? 0), 2) }}</td>
+                        <td class="fw-bold text-success">Rs {{ number_format((float)($tkt->amount_paid ?? 0), 2) }}</td>
+                        <td class="fw-bold {{ (float)($tkt->amount_pending ?? 0) > 0 ? 'text-danger' : 'text-success' }}">
+                            Rs {{ number_format((float)($tkt->amount_pending ?? 0), 2) }}
+                        </td>
+                        <td>
+                            @if($ps === 'paid')
+                                <span class="badge bg-success rounded-pill">Paid</span>
+                            @elseif($ps === 'partial')
+                                <span class="badge bg-warning text-dark rounded-pill">Partial</span>
+                            @else
+                                <span class="badge bg-danger rounded-pill">Pending</span>
+                            @endif
+                        </td>
                         <td class="text-end pe-4">
-                            @if($invoice->ticket)
-                            <a href="{{ route('airline-tickets.invoice', $invoice->ticket->id) }}" class="btn btn-sm btn-light border text-primary" target="_blank" title="View HTML Invoice">
+                            @if($tkt)
+                            <a href="{{ route('airline-tickets.invoice', $tkt->id) }}" class="btn btn-sm btn-light border text-primary" title="View & Pay Invoice">
                                 <i class="bi bi-file-earmark-text"></i>
                             </a>
-                            <a href="{{ route('airline-tickets.invoice.pdf', $invoice->ticket->id) }}" class="btn btn-sm btn-light border text-danger" title="Download PDF">
+                            <a href="{{ route('airline-tickets.invoice.pdf', $tkt->id) }}" class="btn btn-sm btn-light border text-danger" title="Download PDF">
                                 <i class="bi bi-file-earmark-pdf"></i>
                             </a>
-                            <a href="{{ route('airline-tickets.show', $invoice->ticket->id) }}" class="btn btn-sm btn-light border" title="Go to Ticket">
+                            <a href="{{ route('airline-tickets.show', $tkt->id) }}" class="btn btn-sm btn-light border" title="Go to Ticket">
                                 <i class="bi bi-box-arrow-up-right"></i>
                             </a>
                             @endif
@@ -58,7 +78,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">No invoices generated yet.</td>
+                        <td colspan="9" class="text-center py-4 text-muted">No invoices generated yet.</td>
                     </tr>
                     @endforelse
                 </tbody>

@@ -79,15 +79,11 @@
                             </select>
                         </div>
 
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold small text-muted">Expense Year *</label>
                             <input type="number" name="expense_year" class="form-control" value="{{ old('expense_year', $expense->expense_year) }}" required>
                         </div>
-
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold small text-muted">Expense Date *</label>
-                            <input type="date" name="expense_date" class="form-control" value="{{ old('expense_date', $expense->expense_date ? $expense->expense_date->format('Y-m-d') : '') }}" required>
-                        </div>
+                        <input type="hidden" name="expense_date" value="{{ old('expense_date', $expense->expense_date ? $expense->expense_date->format('Y-m-d') : date('Y-m-d')) }}">
                     </div>
 
                     <!-- Section 2: Financials & Status -->
@@ -126,27 +122,6 @@
                             <label class="form-label fw-semibold small text-muted">Bill / Invoice Reference #</label>
                             <input type="text" name="bill_reference" class="form-control" value="{{ old('bill_reference', $expense->bill_reference) }}">
                         </div>
-
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold small text-muted">Due Date</label>
-                            <input type="date" name="due_date" class="form-control" value="{{ old('due_date', $expense->due_date ? $expense->due_date->format('Y-m-d') : '') }}">
-                        </div>
-
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold small text-muted">Payment Date</label>
-                            <input type="date" name="payment_date" class="form-control" value="{{ old('payment_date', $expense->payment_date ? $expense->payment_date->format('Y-m-d') : '') }}">
-                        </div>
-
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold small text-muted">Payment Method</label>
-                            <select name="payment_method" class="form-select">
-                                <option value="Bank Transfer" {{ old('payment_method', $expense->payment_method) == 'Bank Transfer' ? 'selected' : '' }}>Bank Transfer</option>
-                                <option value="Cash" {{ old('payment_method', $expense->payment_method) == 'Cash' ? 'selected' : '' }}>Cash</option>
-                                <option value="Online / Card" {{ old('payment_method', $expense->payment_method) == 'Online / Card' ? 'selected' : '' }}>Online / Card</option>
-                                <option value="Cheque" {{ old('payment_method', $expense->payment_method) == 'Cheque' ? 'selected' : '' }}>Cheque</option>
-                                <option value="Other" {{ old('payment_method', $expense->payment_method) == 'Other' ? 'selected' : '' }}>Other</option>
-                            </select>
-                        </div>
                     </div>
 
                     <!-- Section 3: Utility Bill Specific Details -->
@@ -171,14 +146,9 @@
                                     </select>
                                 </div>
 
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-md-6">
                                     <label class="form-label fw-semibold small text-muted">Consumer / Account #</label>
                                     <input type="text" name="consumer_number" class="form-control" value="{{ old('consumer_number', $expense->consumer_number) }}">
-                                </div>
-
-                                <div class="col-12 col-md-4">
-                                    <label class="form-label fw-semibold small text-muted">Bill Issue Date</label>
-                                    <input type="date" name="bill_issue_date" class="form-control" value="{{ old('bill_issue_date', $expense->bill_issue_date ? $expense->bill_issue_date->format('Y-m-d') : '') }}">
                                 </div>
                             </div>
                         </div>

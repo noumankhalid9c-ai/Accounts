@@ -63,7 +63,7 @@
         </div>
         <div class="text-end">
             <h4 class="fw-bold mb-0 text-primary">PNR: {{ $ticket->pnr }}</h4>
-            <div class="text-muted small">Issued: {{ \Carbon\Carbon::parse($ticket->issue_date)->format('d M Y') }}</div>
+            <div class="text-muted small">Issued: {{ $ticket->ticket_date ? \Carbon\Carbon::parse($ticket->ticket_date)->format('d M Y') : now()->format('d M Y') }}</div>
         </div>
     </div>
 
@@ -76,12 +76,14 @@
         </div>
         <div class="col-6">
             <h6 class="text-uppercase text-muted fw-bold mb-2">Customer Info</h6>
-            @if($ticket->customer_id)
-                <div><strong>{{ $ticket->customer->name ?? '' }}</strong></div>
-                <div>Phone: {{ $ticket->customer->phone ?? '' }}</div>
-            @elseif($ticket->b2b_agent_id)
-                <div><strong>{{ $ticket->b2bAgent->company_name ?? '' }} (B2B Agent)</strong></div>
-                <div>Phone: {{ $ticket->b2bAgent->phone ?? '' }}</div>
+            @if($ticket->customer_id && $ticket->customer)
+                <div><strong>{{ $ticket->customer->name }}</strong></div>
+                <div>Phone: {{ $ticket->customer->phone ?? 'N/A' }}</div>
+            @elseif($ticket->b2b_agent_id && $ticket->b2bAgent)
+                <div><strong>{{ $ticket->b2bAgent->company_name ?: $ticket->b2bAgent->name }} (B2B Agent)</strong></div>
+                <div>Phone: {{ $ticket->b2bAgent->contact ?? 'N/A' }}</div>
+            @else
+                <div><strong>{{ $ticket->passengers->first()->passenger_name ?? 'Direct Passenger' }}</strong></div>
             @endif
         </div>
     </div>
@@ -145,7 +147,7 @@
     @endforeach
 
     <div class="row mt-5">
-        <div class="col-8">
+        <div class="col-12">
             <div class="small text-muted border p-3 rounded bg-light">
                 <strong>Important Information:</strong>
                 <ul class="mb-0 ps-3 mt-2">
@@ -154,13 +156,6 @@
                     <li>Ticket is subject to airline rules regarding changes and cancellations.</li>
                 </ul>
             </div>
-        </div>
-        <div class="col-4 text-center">
-            @php
-                $verifyUrl = route('airline-tickets.verify', $ticket->qr_token);
-            @endphp
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($verifyUrl) }}" alt="QR Code" width="100" height="100">
-            <div class="small text-muted mt-2">Scan to verify ticket</div>
         </div>
     </div>
 

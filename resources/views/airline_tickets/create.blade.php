@@ -41,11 +41,16 @@
                             <select name="b2b_agent_id" id="b2b_agent_id" class="form-select">
                                 <option value="">Select Agent...</option>
                                 @foreach(\App\Models\B2bAgent::all() as $a)
-                                    <option value="{{ $a->id }}">{{ $a->company_name ?? $a->agent_name }}</option>
+                                    <option value="{{ $a->id }}">{{ $a->company_name ?: $a->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        
+
+                        <div class="col-md-4">
+                            <label class="form-label">Master Ticket Number</label>
+                            <input type="text" name="ticket_number" class="form-control text-uppercase" placeholder="Auto-generated if blank">
+                        </div>
+
                         <div class="col-md-4">
                             <label class="form-label">PNR (Record Locator) *</label>
                             <input type="text" name="pnr" class="form-control text-uppercase" placeholder="e.g. A3B89X" required>
@@ -62,8 +67,26 @@
                             <select name="ticket_status" class="form-select" required>
                                 <option value="Issued">Issued</option>
                                 <option value="Confirmed">Confirmed</option>
+                                <option value="Reserved">Reserved</option>
                                 <option value="On Hold">On Hold</option>
                                 <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Ticket Type</label>
+                            <select name="ticket_type" class="form-select">
+                                <option value="one_way">One Way</option>
+                                <option value="return">Return</option>
+                                <option value="multi_city">Multi City</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Route Type</label>
+                            <select name="route_type" class="form-select">
+                                <option value="international">International</option>
+                                <option value="domestic">Domestic</option>
                             </select>
                         </div>
                     </div>
@@ -195,22 +218,32 @@
                         
                         <hr class="my-3">
                         
-                        <div class="col-md-4">
-                            <label class="form-label">Amount Paid Received</label>
-                            <input type="number" step="0.01" name="amount_paid" class="form-control" value="0">
-                            <div class="form-text">Advance payment received today.</div>
+                        <div class="col-md-3">
+                            <label class="form-label">Amount Paid Received (Partial/Full)</label>
+                            <input type="number" step="0.01" min="0" name="amount_paid" id="amount_paid_create" class="form-control" value="0" oninput="calculateTotals()">
+                            <div class="form-text">Advance / partial payment received today.</div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-danger">Pending Balance</label>
+                            <input type="number" step="0.01" id="pending_balance_create" class="form-control bg-light fw-bold text-danger" value="0" readonly>
+                            <div class="form-text">Remaining balance on invoice.</div>
+                        </div>
+                        <div class="col-md-3">
                             <label class="form-label">Payment Method</label>
                             <select name="payment_method" class="form-select">
                                 <option value="Cash">Cash</option>
                                 <option value="Bank Transfer">Bank Transfer</option>
                                 <option value="Credit Card">Credit Card</option>
+                                <option value="Cheque">Cheque</option>
                             </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label class="form-label">Profit (Est.)</label>
                             <input type="number" step="0.01" id="est_profit" class="form-control" value="0" readonly>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes / Remarks</label>
+                            <input type="text" name="notes" class="form-control" placeholder="Optional remarks...">
                         </div>
                     </div>
                 </div>
@@ -339,12 +372,18 @@
         const basic = parseFloat(document.getElementById('base_fare').value) || 0;
         const tax = parseFloat(document.getElementById('taxes').value) || 0;
         const total = parseFloat(document.getElementById('total_fare').value) || 0;
+        const paid = parseFloat(document.getElementById('amount_paid_create')?.value) || 0;
         
         const supplier = basic + tax;
         document.getElementById('supplier_total').value = supplier.toFixed(2);
         
         const profit = total - supplier;
         document.getElementById('est_profit').value = profit.toFixed(2);
+
+        const pendingEl = document.getElementById('pending_balance_create');
+        if (pendingEl) {
+            pendingEl.value = Math.max(0, total - paid).toFixed(2);
+        }
     }
 </script>
 @endsection

@@ -49,4 +49,39 @@ class AirlineTicket extends Model
     {
         return $this->hasOne(TicketInvoice::class, 'ticket_id');
     }
+
+    public function getTotalAmountAttribute(): float
+    {
+        return (float) ($this->total_fare ?? 0);
+    }
+
+    public function getAmountDueAttribute(): float
+    {
+        return (float) ($this->amount_pending ?? max(0, (float) $this->total_fare - (float) $this->amount_paid));
+    }
+
+    public function getIssueDateAttribute()
+    {
+        return $this->ticket_date;
+    }
+
+    public function getBasicFareAttribute(): float
+    {
+        return (float) ($this->base_fare ?? 0);
+    }
+
+    public function getTaxAmountAttribute(): float
+    {
+        return (float) ($this->taxes ?? 0);
+    }
+
+    public function getSupplierTotalAttribute(): float
+    {
+        return (float) ($this->base_fare ?? 0) + (float) ($this->taxes ?? 0) + (float) ($this->airline_charges ?? 0);
+    }
+
+    public function getEstimatedProfitAttribute(): float
+    {
+        return (float) ($this->total_fare ?? 0) - $this->supplier_total;
+    }
 }

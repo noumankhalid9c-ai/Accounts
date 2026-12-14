@@ -153,6 +153,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/airline-tickets/{ticket}/invoice/pdf', [\App\Http\Controllers\AirlineTicketController::class, 'invoicePdf'])->name('airline-tickets.invoice.pdf');
     Route::get('/airline-tickets/{ticket}/print', [\App\Http\Controllers\AirlineTicketController::class, 'printTicket'])->name('airline-tickets.print');
     Route::post('/airline-tickets/{ticket}/payments', [\App\Http\Controllers\AirlineTicketController::class, 'addPayment'])->name('airline-tickets.payments.store');
+    Route::delete('/airline-tickets/{ticket}/payments/{payment}', [\App\Http\Controllers\AirlineTicketController::class, 'destroyPayment'])->name('airline-tickets.payments.destroy');
     Route::post('/airline-tickets/{ticket}/cancel', [\App\Http\Controllers\AirlineTicketController::class, 'cancel'])->name('airline-tickets.cancel');
     Route::post('/airline-tickets/{ticket}/reissue', [\App\Http\Controllers\AirlineTicketController::class, 'reissue'])->name('airline-tickets.reissue');
     

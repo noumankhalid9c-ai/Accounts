@@ -132,7 +132,6 @@
                         <th class="ps-4 py-3 text-uppercase small fw-bold text-muted">Utility Type</th>
                         <th class="py-3 text-uppercase small fw-bold text-muted">Provider / A/C #</th>
                         <th class="py-3 text-uppercase small fw-bold text-muted">Bill Month</th>
-                        <th class="py-3 text-uppercase small fw-bold text-muted">Due Date</th>
                         <th class="py-3 text-uppercase small fw-bold text-muted">Amount</th>
                         <th class="py-3 text-uppercase small fw-bold text-muted">Paid</th>
                         <th class="py-3 text-uppercase small fw-bold text-muted">Remaining</th>
@@ -160,15 +159,6 @@
                             <span class="fw-medium text-dark">{{ \Carbon\Carbon::create($bill->expense_year, $bill->expense_month, 1)->format('M Y') }}</span>
                             @if($bill->bill_reference)
                                 <div class="text-muted small">Ref: {{ $bill->bill_reference }}</div>
-                            @endif
-                        </td>
-                        <td>
-                            @if($bill->due_date)
-                                <span class="{{ $bill->is_overdue ? 'text-danger fw-bold' : 'text-muted' }}">
-                                    {{ $bill->due_date->format('d M Y') }}
-                                </span>
-                            @else
-                                <span class="text-muted">-</span>
                             @endif
                         </td>
                         <td class="fw-bold text-dark">
@@ -221,7 +211,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="10" class="text-center py-5 text-muted">
+                        <td colspan="9" class="text-center py-5 text-muted">
                             <i class="bi bi-lightning-charge fs-1 d-block mb-3 opacity-25"></i>
                             <p class="mb-0">No utility bills found matching the selection.</p>
                             <a href="{{ route('monthly_expenses.create', ['utility' => 1]) }}" class="btn btn-sm btn-outline-warning text-dark rounded-pill mt-3">

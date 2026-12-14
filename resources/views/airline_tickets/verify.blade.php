@@ -79,7 +79,7 @@
                     
                     <div class="ticket-info-item d-flex justify-content-between align-items-center">
                         <span class="text-muted"><i class="bi bi-calendar me-2"></i>Issue Date</span>
-                        <strong>{{ \Carbon\Carbon::parse($ticket->issue_date)->format('d M Y') }}</strong>
+                        <strong>{{ $ticket->ticket_date ? \Carbon\Carbon::parse($ticket->ticket_date)->format('d M Y') : 'N/A' }}</strong>
                     </div>
                     
                     <div class="ticket-info-item d-flex justify-content-between align-items-center">

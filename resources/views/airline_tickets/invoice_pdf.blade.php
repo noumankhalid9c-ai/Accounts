@@ -127,8 +127,9 @@
                     <div class="doc-title">E-TICKET / INVOICE</div>
                     <div style="margin-top: 5px;">
                         <strong>Date:</strong> {{ \Carbon\Carbon::now()->format('d M Y') }}<br>
-                        <strong>Invoice #:</strong> INV-TKT-{{ str_pad($ticket->id, 5, '0', STR_PAD_LEFT) }}<br>
-                        <strong>Status:</strong> {{ $ticket->ticket_status }}
+                        <strong>Invoice #:</strong> {{ $ticket->invoice->invoice_number ?? ('INV-TKT-' . str_pad($ticket->id, 5, '0', STR_PAD_LEFT)) }}<br>
+                        <strong>Status:</strong> {{ ucfirst($ticket->ticket_status) }}<br>
+                        <strong>Payment:</strong> {{ strtoupper($ticket->payment_status ?? 'Pending') }}
                     </div>
                 </td>
             </tr>
@@ -140,18 +141,20 @@
             <tr>
                 <td width="50%" class="box">
                     <strong>Billed To:</strong><br>
-                    @if($ticket->customer_id)
-                        {{ $ticket->customer->name ?? '' }}<br>
-                        Phone: {{ $ticket->customer->phone ?? '' }}
-                    @elseif($ticket->b2b_agent_id)
-                        {{ $ticket->b2bAgent->company_name ?? '' }} (B2B)<br>
-                        Phone: {{ $ticket->b2bAgent->phone ?? '' }}
+                    @if($ticket->customer_id && $ticket->customer)
+                        {{ $ticket->customer->name }}<br>
+                        Phone: {{ $ticket->customer->phone ?? 'N/A' }}
+                    @elseif($ticket->b2b_agent_id && $ticket->b2bAgent)
+                        {{ $ticket->b2bAgent->company_name ?: $ticket->b2bAgent->name }} (B2B)<br>
+                        Phone: {{ $ticket->b2bAgent->contact ?? 'N/A' }}
+                    @else
+                        {{ $ticket->passengers->first()->passenger_name ?? 'Direct Client' }}
                     @endif
                 </td>
                 <td width="50%" class="box" style="margin-left: 10px;">
                     <strong>Booking Reference:</strong><br>
                     <span style="font-size: 20px; font-weight: bold;">{{ $ticket->pnr }}</span><br>
-                    <strong>Issue Date:</strong> {{ \Carbon\Carbon::parse($ticket->issue_date)->format('d M Y') }}
+                    <strong>Issue Date:</strong> {{ $ticket->ticket_date ? \Carbon\Carbon::parse($ticket->ticket_date)->format('d M Y') : now()->format('d M Y') }}
                 </td>
             </tr>
         </table>
@@ -208,32 +211,50 @@
         </tbody>
     </table>
 
+    @if($ticket->payments && $ticket->payments->count() > 0)
+    <div class="section-title">PAYMENT / INSTALLMENT HISTORY</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Notes</th>
+                <th style="text-align: right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($ticket->payments as $pay)
+            <tr>
+                <td>{{ \Carbon\Carbon::parse($pay->payment_date)->format('d M Y') }}</td>
+                <td>{{ ucwords(str_replace('_', ' ', (string) $pay->payment_method)) }}</td>
+                <td>{{ $pay->reference_number ?? '-' }}</td>
+                <td>{{ $pay->notes ?? '-' }}</td>
+                <td align="right">PKR {{ number_format((float)$pay->amount, 2) }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
+
     <div class="section-title">FINANCIAL SUMMARY</div>
     <table style="width: 100%;">
         <tr>
-            <td width="50%" style="vertical-align: top;">
-                <div class="qr-code">
-                    <p style="font-size: 11px; color: #666; margin-bottom: 5px;">Scan to Verify Ticket</p>
-                    @php
-                        $verifyUrl = route('airline-tickets.verify', $ticket->qr_token);
-                    @endphp
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($verifyUrl) }}" alt="QR Code" width="120" height="120">
-                </div>
-            </td>
+            <td width="50%"></td>
             <td width="50%">
                 <table class="totals-table">
                     <tr>
                         <td>Ticket Total Amount:</td>
-                        <td align="right">PKR {{ number_format($ticket->total_amount, 2) }}</td>
+                        <td align="right">PKR {{ number_format((float)$ticket->total_fare, 2) }}</td>
                     </tr>
                     <tr>
                         <td>Amount Paid:</td>
-                        <td align="right">PKR {{ number_format($ticket->amount_paid, 2) }}</td>
+                        <td align="right" style="color: #009900;">PKR {{ number_format((float)$ticket->amount_paid, 2) }}</td>
                     </tr>
                     <tr class="total-row">
-                        <td>Balance Due:</td>
-                        <td align="right" style="color: {{ $ticket->amount_due > 0 ? '#cc0000' : '#009900' }}">
-                            PKR {{ number_format($ticket->amount_due, 2) }}
+                        <td>Pending Balance Due:</td>
+                        <td align="right" style="color: {{ (float)$ticket->amount_pending > 0 ? '#cc0000' : '#009900' }}">
+                            PKR {{ number_format((float)$ticket->amount_pending, 2) }}
                         </td>
                     </tr>
                 </table>
