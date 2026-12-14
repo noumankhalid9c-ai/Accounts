@@ -386,6 +386,19 @@ class MonthlyExpenseController extends Controller
             if ($validated['payment_status'] === 'Cancelled') {
                 $expense->payment_status = 'Cancelled';
                 $expense->save();
+            } elseif ($validated['payment_status'] === 'Paid') {
+                $remaining = max(0, (float) $expense->amount - (float) $expense->paid_amount);
+                if ($remaining > 0) {
+                    MonthlyExpensePayment::create([
+                        'monthly_expense_id' => $expense->id,
+                        'amount' => $remaining,
+                        'payment_date' => $validated['payment_date'] ?? now()->format('Y-m-d'),
+                        'payment_method' => $validated['payment_method'] ?? $expense->payment_method ?? 'Cash',
+                        'notes' => 'Marked as Paid from expense edit',
+                        'created_by' => auth()->id(),
+                    ]);
+                }
+                $expense->recalculateStatus();
             } else {
                 $expense->recalculateStatus();
             }

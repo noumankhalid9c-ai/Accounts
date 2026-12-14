@@ -144,6 +144,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/backups/{file}', [\App\Http\Controllers\DesktopAppController::class, 'downloadBackup'])->name('backups.download');
         Route::post('/backups/{file}/restore', [\App\Http\Controllers\DesktopAppController::class, 'restoreBackup'])->name('backups.restore');
     });
+
+    // Simple Invoices / Payment Receipts
+    Route::resource('simple-invoices', \App\Http\Controllers\SimpleInvoiceController::class);
+    Route::post('/simple-invoices/{simple_invoice}/payment', [\App\Http\Controllers\SimpleInvoiceController::class, 'addPayment'])->name('simple-invoices.add_payment');
     
     // Airline Tickets Module
     Route::get('/airline-tickets/dashboard', [\App\Http\Controllers\AirlineTicketController::class, 'dashboard'])->name('airline-tickets.dashboard');

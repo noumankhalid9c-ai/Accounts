@@ -154,6 +154,11 @@
                 <span>Client Data Record</span>
             </a>
             @endif
+
+            <a href="{{ route('simple-invoices.index') }}" class="nav-link {{ request()->routeIs('simple-invoices.*') ? 'active' : '' }}">
+                <i class="bi bi-receipt-cutoff"></i>
+                <span>Invoices</span>
+            </a>
         </div>
         
         <!-- Petty Cash Menu -->
