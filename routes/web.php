@@ -142,6 +142,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/auto-sync', [\App\Http\Controllers\DesktopAppController::class, 'autoSync'])->name('auto-sync');
         Route::post('/backup-now', [\App\Http\Controllers\DesktopAppController::class, 'backupNow'])->name('backup-now');
         Route::get('/backups/{file}', [\App\Http\Controllers\DesktopAppController::class, 'downloadBackup'])->name('backups.download');
+        Route::post('/backups/{file}/restore', [\App\Http\Controllers\DesktopAppController::class, 'restoreBackup'])->name('backups.restore');
     });
     
     // Airline Tickets Module

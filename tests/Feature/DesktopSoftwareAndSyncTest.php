@@ -219,4 +219,42 @@ class DesktopSoftwareAndSyncTest extends TestCase
 
         $this->assertNull(DB::connection('sqlite_remote')->table('clients')->where('id', $clientId)->first());
     }
+
+    public function test_backup_restore_recovers_deleted_entries_and_creates_safety_backup(): void
+    {
+        $service = app(DataSyncService::class);
+
+        $clientId = DB::table('clients')->insertGetId([
+            'name' => 'Restore Snapshot Client',
+            'company_name' => 'Restore Co',
+            'contact_person' => 'Restore Person',
+            'email' => 'restore@example.test',
+            'status' => 'Active',
+            'created_at' => now(),
+        ]);
+
+        $backupName = $service->createLocalBackup();
+        $this->assertNotNull($backupName);
+
+        // Delete the client after backup was taken
+        DB::table('clients')->where('id', $clientId)->delete();
+        $this->assertNull(DB::table('clients')->where('id', $clientId)->first());
+
+        // Restore via HTTP POST
+        $this->actingAs($this->admin)
+            ->post(route('desktop-app.backups.restore', $backupName))
+            ->assertRedirect(route('desktop-app.index'))
+            ->assertSessionHas('success');
+
+        $restoredClient = DB::table('clients')->where('id', $clientId)->first();
+        $this->assertNotNull($restoredClient);
+        $this->assertSame('Restore Snapshot Client', $restoredClient->name);
+
+        // Clean up generated test backup files
+        @unlink(storage_path('app/backups/' . $backupName));
+        $latest = $service->listLocalBackups()[0]['name'] ?? null;
+        if ($latest && $latest !== $backupName) {
+            @unlink(storage_path('app/backups/' . $latest));
+        }
+    }
 }

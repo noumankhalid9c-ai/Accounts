@@ -820,6 +820,88 @@ class DataSyncService
         return $list;
     }
 
+    /**
+     * Restore database entries from a saved local backup JSON snapshot.
+     * Automatically saves a pre-restore safety backup first.
+     */
+    public function restoreFromBackup(string $filename, ?int $userId = null): array
+    {
+        if (!preg_match('/^madina-erp-backup-[0-9_-]+\.json$/', $filename)) {
+            return ['status' => 'failed', 'message' => 'Invalid backup filename.'];
+        }
+
+        $path = storage_path('app/backups/' . $filename);
+        if (!file_exists($path)) {
+            return ['status' => 'failed', 'message' => 'Backup file not found.'];
+        }
+
+        $decoded = json_decode(file_get_contents($path), true);
+        $tables = $decoded['tables'] ?? null;
+        if (!is_array($tables) || empty($tables)) {
+            return ['status' => 'failed', 'message' => 'Backup file is empty or invalid.'];
+        }
+
+        $safetyBackup = $this->createLocalBackup();
+        $conn = config('database.default');
+        $driver = DB::connection($conn)->getDriverName();
+        $restored = 0;
+
+        self::$suppressCapture = true;
+        try {
+            if ($driver === 'mysql') {
+                DB::connection($conn)->statement('SET FOREIGN_KEY_CHECKS = 0');
+            }
+
+            foreach (self::SYNC_TABLES as $table) {
+                if (!isset($tables[$table]) || !Schema::connection($conn)->hasTable($table)) {
+                    continue;
+                }
+
+                $rows = $tables[$table]['rows'] ?? [];
+                $columns = Schema::connection($conn)->getColumnListing($table);
+
+                if ($table === 'settings') {
+                    DB::connection($conn)->table($table)->where('setting_key', 'not like', 'sync_%')->delete();
+                } else {
+                    DB::connection($conn)->table($table)->delete();
+                }
+
+                $batch = [];
+                foreach ($rows as $row) {
+                    $filtered = array_intersect_key((array) $row, array_flip($columns));
+                    if ($table === 'settings' && str_starts_with((string) ($filtered['setting_key'] ?? ''), 'sync_')) {
+                        continue;
+                    }
+                    if (!empty($filtered)) {
+                        $batch[] = $filtered;
+                        $restored++;
+                    }
+                    if (count($batch) >= 100) {
+                        DB::connection($conn)->table($table)->insert($batch);
+                        $batch = [];
+                    }
+                }
+                if (!empty($batch)) {
+                    DB::connection($conn)->table($table)->insert($batch);
+                }
+            }
+        } catch (\Throwable $e) {
+            return $this->recordSyncRun('restore', 'local_backup', 'failed', 0, 0, 'Restore failed: ' . $e->getMessage(), $userId, $safetyBackup);
+        } finally {
+            if ($driver === 'mysql') {
+                try {
+                    DB::connection($conn)->statement('SET FOREIGN_KEY_CHECKS = 1');
+                } catch (\Throwable $e) {
+                    // ignore
+                }
+            }
+            self::$suppressCapture = false;
+        }
+
+        $msg = "Restored {$restored} records from {$filename}." . ($safetyBackup ? " Safety backup saved: {$safetyBackup}." : '');
+        return $this->recordSyncRun('restore', 'local_backup', 'success', 0, $restored, $msg, $userId, $safetyBackup);
+    }
+
     protected function recordSyncRun(
         string $direction,
         string $mode,

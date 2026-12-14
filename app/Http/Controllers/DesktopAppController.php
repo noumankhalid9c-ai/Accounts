@@ -213,6 +213,30 @@ class DesktopAppController extends Controller
         ]);
     }
 
+    public function restoreBackup(Request $request, string $file)
+    {
+        $this->authorizeManageSync();
+
+        $result = $this->syncService->restoreFromBackup($file, Auth::id());
+
+        if (($result['status'] ?? 'failed') === 'success') {
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'backup_restored',
+                'module' => 'settings',
+                'table_name' => 'settings',
+                'record_id' => 0,
+                'ip_address' => $request->ip(),
+                'description' => $result['message'],
+                'created_at' => now(),
+            ]);
+
+            return redirect()->route('desktop-app.index')->with('success', $result['message']);
+        }
+
+        return redirect()->route('desktop-app.index')->with('error', $result['message'] ?? 'Backup restore failed.');
+    }
+
     /**
      * Build and download a standalone Windows Desktop Software Installer ZIP package.
      */

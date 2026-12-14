@@ -276,9 +276,17 @@
                                 <div class="text-muted" style="font-size: 0.75rem;">{{ $bk['created_at'] }} &bull; {{ $bk['size_kb'] }} KB</div>
                             </div>
                             @if($canManageSync)
-                            <a href="{{ route('desktop-app.backups.download', $bk['name']) }}" class="btn btn-sm btn-light border rounded-pill px-3">
-                                <i class="bi bi-download"></i>
-                            </a>
+                            <div class="d-flex gap-1">
+                                <a href="{{ route('desktop-app.backups.download', $bk['name']) }}" class="btn btn-sm btn-light border rounded-pill px-3" title="Download Backup">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <form method="POST" action="{{ route('desktop-app.backups.restore', $bk['name']) }}" class="d-inline" onsubmit="return confirm('Restore all entries from {{ $bk['created_at'] }}? A safety backup of your current data will be saved automatically first.');">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3 fw-semibold" title="Restore This Backup">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                    </button>
+                                </form>
+                            </div>
                             @endif
                         </div>
                         @endforeach
