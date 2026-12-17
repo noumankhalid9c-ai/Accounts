@@ -22,6 +22,54 @@
 
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
     <div class="card-header bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-person-badge me-2 text-primary"></i>Assign Role to Users</h6>
+        <span class="text-muted small">Select a role from the dropdown and click Save.</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">User</th>
+                    <th>Select Role</th>
+                    <th class="pe-4">Assigned Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($users as $u)
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold text-dark">{{ $u->name }}</div>
+                        <small class="text-muted">{{ $u->email }}</small>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ route('roles.assign-user', $u->id) }}" class="d-flex gap-2 align-items-center">
+                            @csrf
+                            <select name="role_id" class="form-select form-select-sm" style="max-width: 240px;">
+                                @foreach($roles as $r)
+                                    <option value="{{ $r->id }}" {{ (int)$u->role_id === (int)$r->id ? 'selected' : '' }}>{{ $r->name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary px-3">Save</button>
+                        </form>
+                    </td>
+                    <td class="pe-4">
+                        @if($u->role)
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-semibold">
+                                {{ $u->role->name }}
+                            </span>
+                        @else
+                            <span class="badge bg-secondary-subtle text-secondary px-3 py-1.5 rounded-pill">No Role</span>
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
         <h6 class="fw-bold mb-0 text-dark">Available Roles ({{ $roles->count() }})</h6>
         <span class="text-muted small">Super Admin has unrestricted system-wide access.</span>
     </div>

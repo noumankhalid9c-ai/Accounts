@@ -23,7 +23,20 @@ class RoleController extends Controller
     public function index()
     {
         $roles = Role::withCount('users')->orderBy('id')->get();
-        return view('roles.index', compact('roles'));
+        $users = \App\Models\User::with('role')->orderBy('id')->get();
+        return view('roles.index', compact('roles', 'users'));
+    }
+
+    public function assignUserRole(Request $request, \App\Models\User $user)
+    {
+        $request->validate([
+            'role_id' => 'required|exists:roles,id',
+        ]);
+
+        $user->role_id = $request->role_id;
+        $user->save();
+
+        return back()->with('success', "Role updated for {$user->name}.");
     }
 
     public function show(Role $role)
