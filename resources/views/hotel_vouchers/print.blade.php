@@ -36,9 +36,12 @@
 
     <div class="container">
         <div class="header">
-            <div>
-                <h1 class="company-name">MADINA SHAREEF TRAVEL &amp; TOURS</h1>
-                <p class="company-sub">211-A GT Road Baghbanpura, Lahore | Phone: 0339-5120008</p>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="{{ asset('MADINA-LOGO-3.png') }}" style="height: 60px; max-width: 100%; object-fit: contain;" alt="Logo">
+                <div>
+                    <h1 class="company-name">MADINA SHAREEF TRAVEL &amp; TOURS</h1>
+                    <p class="company-sub">211-A GT Road Baghbanpura, Lahore | Phone: 0339-5120008</p>
+                </div>
             </div>
             <div class="title-box">
                 <h2>Hotel Voucher</h2>
