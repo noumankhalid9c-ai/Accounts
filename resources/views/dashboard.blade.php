@@ -34,8 +34,8 @@
         border: 1px solid #cbd5e1;
         color: #1e293b;
         border-radius: 20px;
-        padding: 0.5rem 1.25rem;
-        font-size: 0.9rem;
+        padding: 0.42rem 0.95rem;
+        font-size: 0.84rem;
         font-weight: 500;
         transition: all 0.2s;
     }
