@@ -42,35 +42,36 @@
                         <small class="text-muted">{{ $u->email }}</small>
                     </td>
                     <td>
-                        <form method="POST" action="{{ route('roles.assign-user', $u->id) }}" class="d-flex gap-2 align-items-center">
+                        @php
+                            $assignedRoleIds = $u->roles->pluck('id')->toArray();
+                            if (empty($assignedRoleIds) && $u->role_id) {
+                                $assignedRoleIds = [(int)$u->role_id];
+                            }
+                        @endphp
+                        <form method="POST" action="{{ route('roles.assign-user', $u->id) }}">
                             @csrf
-                            <select name="role_id" class="form-select form-select-sm" style="max-width: 240px;">
+                            <div class="d-flex flex-wrap gap-2 mb-2">
                                 @foreach($roles as $r)
-                                    <option value="{{ $r->id }}" {{ (int)$u->role_id === (int)$r->id ? 'selected' : '' }}>{{ $r->name }}</option>
+                                    <label class="form-check form-check-inline border rounded px-2 py-1 bg-light m-0" style="font-size: 0.82rem; cursor: pointer;">
+                                        <input class="form-check-input me-1" type="checkbox" name="role_ids[]" value="{{ $r->id }}" {{ in_array((int)$r->id, $assignedRoleIds) ? 'checked' : '' }}>
+                                        {{ $r->name }}
+                                    </label>
                                 @endforeach
-                            </select>
-                            <button type="submit" class="btn btn-sm btn-primary px-3">Save</button>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary px-3">Save Roles</button>
                         </form>
                     </td>
                     <td class="pe-4">
-                        @if($u->role)
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-semibold">
-                                {{ $u->role->name }}
+                        @php
+                            $userRolesList = $u->roles->isNotEmpty() ? $u->roles : ($u->role ? collect([$u->role]) : collect());
+                        @endphp
+                        @forelse($userRolesList as $ur)
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 rounded-pill fw-semibold mb-1">
+                                {{ $ur->name }}
                             </span>
-                            <div class="mt-1 d-flex flex-wrap gap-1">
-                                @if($u->role->id === 1 || $u->role->slug === 'super-admin')
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.72rem;">All Modules &amp; Fields</span>
-                                @else
-                                    @forelse($u->role->permissions->pluck('module')->unique() as $mod)
-                                        <span class="badge bg-light text-dark border" style="font-size: 0.72rem;">{{ ucwords(str_replace(['_', '-'], ' ', $mod)) }}</span>
-                                    @empty
-                                        <span class="text-muted small">No modules assigned</span>
-                                    @endforelse
-                                @endif
-                            </div>
-                        @else
+                        @empty
                             <span class="badge bg-secondary-subtle text-secondary px-3 py-1.5 rounded-pill">No Role</span>
-                        @endif
+                        @endforelse
                     </td>
                 </tr>
                 @endforeach

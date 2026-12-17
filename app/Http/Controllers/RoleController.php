@@ -23,23 +23,26 @@ class RoleController extends Controller
     public function index()
     {
         $roles = Role::withCount('users')->orderBy('id')->get();
-        $users = \App\Models\User::with('role.permissions')->orderBy('id')->get();
+        $users = \App\Models\User::with(['role.permissions', 'roles.permissions'])->orderBy('id')->get();
         return view('roles.index', compact('roles', 'users'));
     }
 
     public function assignUserRole(Request $request, \App\Models\User $user)
     {
         $request->validate([
-            'role_id' => 'required|exists:roles,id',
+            'role_ids' => 'required|array|min:1',
+            'role_ids.*' => 'exists:roles,id',
         ]);
 
-        $user->role_id = $request->role_id;
+        $roleIds = array_map('intval', $request->input('role_ids', []));
+        $user->role_id = $roleIds[0];
         $user->save();
+        $user->roles()->sync($roleIds);
 
-        // Clear any stale per-user permission overrides so the assigned role takes effect cleanly
+        // Clear any stale per-user permission overrides so the assigned roles take effect cleanly
         DB::table('user_permissions')->where('user_id', $user->id)->delete();
 
-        return back()->with('success', "Role updated for {$user->name}.");
+        return back()->with('success', "Roles updated for {$user->name}.");
     }
 
     public function show(Role $role)

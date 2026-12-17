@@ -52,9 +52,18 @@ class User extends Authenticatable
         return $this->hasMany(AuditLog::class, 'user_id');
     }
 
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'user_roles');
+    }
+
     public function isSuperAdmin(): bool
     {
-        return $this->role_id === 1 || ($this->role && $this->role->slug === 'super-admin');
+        if ($this->role_id === 1 || ($this->role && $this->role->slug === 'super-admin')) {
+            return true;
+        }
+        $allRoles = $this->relationLoaded('roles') ? $this->roles : $this->roles()->get();
+        return $allRoles->contains(fn($r) => (int)$r->id === 1 || $r->slug === 'super-admin');
     }
 
     public function hasRole($roles): bool
@@ -68,16 +77,18 @@ class User extends Authenticatable
             return false;
         }
 
+        $allRoles = $this->relationLoaded('roles') ? $this->roles : $this->roles()->get();
+
         if (is_numeric($roles)) {
-            return $this->role_id == $roles;
+            return $this->role_id == $roles || $allRoles->contains('id', (int)$roles);
         }
 
-        if ($this->role) {
-            return strtolower($this->role->slug) === strtolower($roles)
-                || strtolower($this->role->name) === strtolower($roles);
+        $needle = strtolower($roles);
+        if ($this->role && (strtolower($this->role->slug) === $needle || strtolower($this->role->name) === $needle)) {
+            return true;
         }
 
-        return false;
+        return $allRoles->contains(fn($r) => strtolower($r->slug) === $needle || strtolower($r->name) === $needle);
     }
 
     public function hasPermission(string $permissionSlug): bool
@@ -94,7 +105,14 @@ class User extends Authenticatable
             return (bool)$direct->pivot->is_granted;
         }
 
-        // 3. Fall back to Role permissions
+        // 3. Check all assigned roles (multi-role + primary role)
+        $allRoles = $this->relationLoaded('roles') ? $this->roles : $this->roles()->with('permissions')->get();
+        foreach ($allRoles as $r) {
+            if ($r->hasPermission($permissionSlug)) {
+                return true;
+            }
+        }
+
         if ($this->role) {
             return $this->role->hasPermission($permissionSlug);
         }
