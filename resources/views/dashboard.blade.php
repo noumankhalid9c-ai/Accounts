@@ -6,31 +6,32 @@
 <style>
     /* Custom styles for the new dashboard */
     .hero-card {
-        background: #ffffff;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
         color: #0f172a;
         border: 1px solid #e2e8f0;
+        border-top: 4px solid #4f46e5;
         border-radius: 16px;
         padding: 1.75rem 2rem;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
     }
     .hero-date-badge {
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        color: #475569;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        color: #3730a3;
         padding: 0.4rem 1rem;
         border-radius: 20px;
         font-size: 0.85rem;
-        font-weight: 500;
+        font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
         margin-bottom: 1.25rem;
     }
     .hero-btn {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
         color: #1e293b;
         border-radius: 20px;
         padding: 0.5rem 1.25rem;
@@ -39,19 +40,20 @@
         transition: all 0.2s;
     }
     .hero-btn:hover {
-        background: #eef2ff;
-        border-color: #c7d2fe;
-        color: #3730a3;
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #ffffff;
     }
     
     .stat-card {
         border-radius: 16px;
-        border: none;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-        transition: transform 0.2s;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+        transition: transform 0.2s, box-shadow 0.2s;
     }
     .stat-card:hover {
-        transform: translateY(-2px);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
     }
     
     .stat-icon-wrapper {
