@@ -23,7 +23,7 @@ class RoleController extends Controller
     public function index()
     {
         $roles = Role::withCount('users')->orderBy('id')->get();
-        $users = \App\Models\User::with('role')->orderBy('id')->get();
+        $users = \App\Models\User::with('role.permissions')->orderBy('id')->get();
         return view('roles.index', compact('roles', 'users'));
     }
 

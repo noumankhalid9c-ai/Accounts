@@ -28,7 +28,7 @@
 @endif
 
 @php
-    $allUsers = \App\Models\User::with('role')->orderBy('id')->get();
+    $allUsers = \App\Models\User::with('role.permissions')->orderBy('id')->get();
     $allRoles = \App\Models\Role::orderBy('id')->get();
 @endphp
 
@@ -65,6 +65,17 @@
                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-semibold">
                                 {{ $u->role->name }}
                             </span>
+                            <div class="mt-1 d-flex flex-wrap gap-1">
+                                @if($u->role->id === 1 || $u->role->slug === 'super-admin')
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.72rem;">All Modules &amp; Fields</span>
+                                @else
+                                    @forelse($u->role->permissions->pluck('module')->unique() as $mod)
+                                        <span class="badge bg-light text-dark border" style="font-size: 0.72rem;">{{ ucwords(str_replace(['_', '-'], ' ', $mod)) }}</span>
+                                    @empty
+                                        <span class="text-muted small">No modules assigned</span>
+                                    @endforelse
+                                @endif
+                            </div>
                         @else
                             <span class="badge bg-secondary-subtle text-secondary px-3 py-1.5 rounded-pill">No Role</span>
                         @endif
