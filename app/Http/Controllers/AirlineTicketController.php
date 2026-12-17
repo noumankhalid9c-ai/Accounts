@@ -114,6 +114,17 @@ class AirlineTicketController extends Controller
     {
         $ticketDate = $request->ticket_date ?? $request->issue_date ?? now()->format('Y-m-d');
 
+        $officeParts = array_filter([
+            $request->filled('office_ticket_from') ? 'Ticket From: ' . $request->office_ticket_from : null,
+            $request->filled('office_airline') ? 'Airline: ' . $request->office_airline : null,
+            $request->filled('office_provider') ? 'Provider: ' . $request->office_provider : null,
+            $request->filled('office_cost') && (float)$request->office_cost > 0 ? 'Cost: ' . $request->office_cost : null,
+        ]);
+        $combinedNotes = trim(implode(' | ', array_filter([
+            $request->notes,
+            !empty($officeParts) ? '[Office Use] ' . implode(', ', $officeParts) : null,
+        ])));
+
         // Add ticket
         $ticket = AirlineTicket::create([
             'ticket_number' => $request->ticket_number ?? 'TK-' . strtoupper(Str::random(6)),
@@ -124,7 +135,7 @@ class AirlineTicketController extends Controller
             'ticket_date' => $ticketDate,
             'ticket_type' => $request->ticket_type,
             'route_type' => $request->route_type,
-            'base_fare' => $request->base_fare ?? 0,
+            'base_fare' => $request->office_cost ?? $request->base_fare ?? 0,
             'taxes' => $request->taxes ?? 0,
             'airline_charges' => $request->airline_charges ?? 0,
             'service_charges' => $request->service_charges ?? 0,
@@ -135,7 +146,7 @@ class AirlineTicketController extends Controller
             'amount_pending' => $request->total_fare ?? 0,
             'payment_status' => 'Pending',
             'ticket_status' => $request->ticket_status ?? 'Reserved',
-            'notes' => $request->notes,
+            'notes' => $combinedNotes ?: null,
             'qr_token' => Str::random(40),
             'created_by' => auth()->id(),
         ]);

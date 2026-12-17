@@ -90,7 +90,7 @@
 
                     <div class="row g-3 mb-4">
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small text-muted">Total Bill / Expense Amount (PKR) *</label>
+                            <label class="form-label fw-semibold small text-muted">Total Bill (PKR) *</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted fw-bold">PKR</span>
                                 <input type="number" step="0.01" name="amount" id="expense_amount" class="form-control" placeholder="0.00" value="{{ old('amount') }}" required>
@@ -98,12 +98,11 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small text-muted">Initial Payment Amount (PKR)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted fw-bold">PKR</span>
-                                <input type="number" step="0.01" name="initial_payment" class="form-control" placeholder="Leave 0 if Pending" value="{{ old('initial_payment', 0) }}">
-                            </div>
-                            <div class="form-text">Leave 0 if unpaid. Remaining balance will update automatically.</div>
+                            <label class="form-label fw-semibold small text-muted">Payment Status *</label>
+                            <select name="payment_status" class="form-select" required>
+                                <option value="Pending" {{ old('payment_status', 'Pending') == 'Pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="Paid" {{ old('payment_status') == 'Paid' ? 'selected' : '' }}>Paid</option>
+                            </select>
                         </div>
 
                         <div class="col-12 col-md-6">

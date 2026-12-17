@@ -211,6 +211,7 @@ class MonthlyExpenseController extends Controller
             'expense_year' => 'required|integer|min:2000|max:2100',
             'expense_date' => 'required|date',
             'amount' => 'required|numeric|min:0.01',
+            'payment_status' => 'nullable|in:Pending,Paid',
             'initial_payment' => 'nullable|numeric|min:0',
             'payment_method' => 'nullable|string|max:50',
             'provider_name' => 'nullable|string|max:255',
@@ -272,8 +273,11 @@ class MonthlyExpenseController extends Controller
                 'updated_by' => auth()->id(),
             ]);
 
-            // If initial payment provided, record it
+            // If status is Paid or initial payment provided, record payment
             $initialPay = (float)($request->input('initial_payment', 0));
+            if (($validated['payment_status'] ?? 'Pending') === 'Paid' && $initialPay <= 0) {
+                $initialPay = (float)$validated['amount'];
+            }
             if ($initialPay > 0) {
                 MonthlyExpensePayment::create([
                     'monthly_expense_id' => $expense->id,
@@ -399,6 +403,12 @@ class MonthlyExpenseController extends Controller
                     ]);
                 }
                 $expense->recalculateStatus();
+            } elseif ($validated['payment_status'] === 'Pending') {
+                $expense->payments()->delete();
+                $expense->paid_amount = 0;
+                $expense->payment_date = null;
+                $expense->payment_status = 'Pending';
+                $expense->save();
             } else {
                 $expense->recalculateStatus();
             }

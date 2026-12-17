@@ -199,25 +199,13 @@
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
+                        <input type="hidden" name="base_fare" id="base_fare" value="0">
+                        <input type="hidden" name="taxes" id="taxes" value="0">
+
                         <div class="col-md-3">
-                            <label class="form-label">Basic Fare</label>
-                            <input type="number" step="0.01" name="base_fare" id="base_fare" class="form-control" value="0" oninput="calculateTotals()">
+                            <label class="form-label fw-bold text-primary">Fare *</label>
+                            <input type="number" step="0.01" min="0" name="total_fare" id="total_fare" class="form-control" value="0" oninput="calculateTotals()" required>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Taxes</label>
-                            <input type="number" step="0.01" name="taxes" id="taxes" class="form-control" value="0" oninput="calculateTotals()">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Supplier Total (Net)</label>
-                            <input type="number" step="0.01" name="supplier_total" id="supplier_total" class="form-control" value="0" readonly>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-bold text-primary">Selling Price (Total) *</label>
-                            <input type="number" step="0.01" name="total_fare" id="total_fare" class="form-control" value="0" oninput="calculateTotals()" required>
-                        </div>
-                        
-                        <hr class="my-3">
-                        
                         <div class="col-md-3">
                             <label class="form-label">Amount Paid Received (Partial/Full)</label>
                             <input type="number" step="0.01" min="0" name="amount_paid" id="amount_paid_create" class="form-control" value="0" oninput="calculateTotals()">
@@ -237,11 +225,34 @@
                                 <option value="Cheque">Cheque</option>
                             </select>
                         </div>
+
+                        <hr class="my-3">
+
+                        <div class="col-12">
+                            <h6 class="fw-bold text-muted mb-1">For Office Use Only <span class="badge bg-light text-secondary border ms-1">Not in Print</span></h6>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Where Ticket From</label>
+                            <input type="text" name="office_ticket_from" class="form-control" placeholder="e.g. Sabre, Travelport, Portal">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Airline</label>
+                            <input type="text" name="office_airline" class="form-control" placeholder="e.g. PIA, Emirates, Saudia">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Provider</label>
+                            <input type="text" name="office_provider" class="form-control" placeholder="e.g. Supplier / Agency name">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Cost</label>
+                            <input type="number" step="0.01" min="0" name="office_cost" id="office_cost" class="form-control" value="0" oninput="calculateTotals()">
+                        </div>
+
                         <div class="col-md-3">
                             <label class="form-label">Profit (Est.)</label>
-                            <input type="number" step="0.01" id="est_profit" class="form-control" value="0" readonly>
+                            <input type="number" step="0.01" id="est_profit" class="form-control bg-light" value="0" readonly>
                         </div>
-                        <div class="col-12">
+                        <div class="col-md-9">
                             <label class="form-label">Notes / Remarks</label>
                             <input type="text" name="notes" class="form-control" placeholder="Optional remarks...">
                         </div>
@@ -369,16 +380,19 @@
     }
 
     function calculateTotals() {
-        const basic = parseFloat(document.getElementById('base_fare').value) || 0;
-        const tax = parseFloat(document.getElementById('taxes').value) || 0;
-        const total = parseFloat(document.getElementById('total_fare').value) || 0;
+        const total = parseFloat(document.getElementById('total_fare')?.value) || 0;
         const paid = parseFloat(document.getElementById('amount_paid_create')?.value) || 0;
-        
-        const supplier = basic + tax;
-        document.getElementById('supplier_total').value = supplier.toFixed(2);
-        
-        const profit = total - supplier;
-        document.getElementById('est_profit').value = profit.toFixed(2);
+        const cost = parseFloat(document.getElementById('office_cost')?.value) || 0;
+
+        const baseFareEl = document.getElementById('base_fare');
+        if (baseFareEl) {
+            baseFareEl.value = cost.toFixed(2);
+        }
+
+        const profitEl = document.getElementById('est_profit');
+        if (profitEl) {
+            profitEl.value = (total - cost).toFixed(2);
+        }
 
         const pendingEl = document.getElementById('pending_balance_create');
         if (pendingEl) {

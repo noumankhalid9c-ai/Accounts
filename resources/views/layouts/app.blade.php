@@ -27,6 +27,18 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Madina ERP">
     <link rel="apple-touch-icon" href="{{ asset('assets/icons/icon-192.png') }}">
+    <style>
+        /* Hide up/down spinner arrows on all number/amount inputs */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+    </style>
 </head>
 <body>
     <div class="d-flex" id="wrapper">
