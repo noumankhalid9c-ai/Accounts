@@ -36,6 +36,9 @@ class RoleController extends Controller
         $user->role_id = $request->role_id;
         $user->save();
 
+        // Clear any stale per-user permission overrides so the assigned role takes effect cleanly
+        DB::table('user_permissions')->where('user_id', $user->id)->delete();
+
         return back()->with('success', "Role updated for {$user->name}.");
     }
 
