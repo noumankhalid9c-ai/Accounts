@@ -34,30 +34,21 @@
 <div class="row">
     <div class="col-12">
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
-                <ul class="nav nav-tabs card-header-tabs" id="groupTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active fw-medium px-4 py-3" id="clients-tab" data-bs-toggle="tab" data-bs-target="#clients" type="button" role="tab">Clients/Pax ({{ $travelGroup->clients->count() }})</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-medium px-4 py-3" id="flights-tab" data-bs-toggle="tab" data-bs-target="#flights" type="button" role="tab">Flights ({{ $travelGroup->flights->count() }})</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-medium px-4 py-3" id="hotels-tab" data-bs-toggle="tab" data-bs-target="#hotels" type="button" role="tab">Hotels ({{ $travelGroup->hotels->count() }})</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-medium px-4 py-3" id="transports-tab" data-bs-toggle="tab" data-bs-target="#transports" type="button" role="tab">Transport ({{ $travelGroup->transports->count() }})</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-medium px-4 py-3" id="vouchers-tab" data-bs-toggle="tab" data-bs-target="#vouchers" type="button" role="tab">Vouchers ({{ $travelGroup->vouchers->count() }})</button>
-                    </li>
-                </ul>
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="text-muted small fw-semibold me-2">Jump to:</span>
+                    <a href="#clients" class="btn btn-sm btn-outline-primary rounded-pill">Clients/Pax ({{ $travelGroup->clients->count() }})</a>
+                    <a href="#flights" class="btn btn-sm btn-outline-primary rounded-pill">Flights ({{ $travelGroup->flights->count() }})</a>
+                    <a href="#hotels" class="btn btn-sm btn-outline-primary rounded-pill">Hotels ({{ $travelGroup->hotels->count() }})</a>
+                    <a href="#transports" class="btn btn-sm btn-outline-primary rounded-pill">Transport ({{ $travelGroup->transports->count() }})</a>
+                    <a href="#vouchers" class="btn btn-sm btn-outline-success rounded-pill">Vouchers ({{ $travelGroup->vouchers->count() }})</a>
+                </div>
             </div>
             <div class="card-body p-4 bg-light">
-                <div class="tab-content" id="groupTabsContent">
+                <div id="groupTabsContent">
                     
-                    <!-- Clients Tab -->
-                    <div class="tab-pane fade show active" id="clients" role="tabpanel">
+                    <!-- Clients Section -->
+                    <div class="mb-4 pb-3 border-bottom" id="clients">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0 fw-bold">Clients & Mutamers</h5>
                             <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addClientModal"><i class="bi bi-plus-lg"></i> Add Client</button>
@@ -116,7 +107,7 @@
                     </div>
 
                     <!-- Flights Tab -->
-                    <div class="tab-pane fade" id="flights" role="tabpanel">
+                    <div class="mb-4 pb-3 border-bottom" id="flights">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0 fw-bold">Flights Details</h5>
                             <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addFlightModal"><i class="bi bi-plus-lg"></i> Add Flight</button>
@@ -165,7 +156,7 @@
                     </div>
 
                     <!-- Hotels Tab -->
-                    <div class="tab-pane fade" id="hotels" role="tabpanel">
+                    <div class="mb-4 pb-3 border-bottom" id="hotels">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0 fw-bold">Accommodation</h5>
                             <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addHotelModal"><i class="bi bi-plus-lg"></i> Add Hotel</button>
@@ -220,7 +211,7 @@
                     </div>
 
                     <!-- Transports Tab -->
-                    <div class="tab-pane fade" id="transports" role="tabpanel">
+                    <div class="mb-4 pb-3 border-bottom" id="transports">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0 fw-bold">Transport Arrangements</h5>
                             <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addTransportModal"><i class="bi bi-plus-lg"></i> Add Transport</button>
@@ -274,7 +265,7 @@
                     </div>
 
                     <!-- Vouchers Tab -->
-                    <div class="tab-pane fade" id="vouchers" role="tabpanel">
+                    <div class="mb-2" id="vouchers">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0 fw-bold">Generated Vouchers</h5>
                             <a href="{{ route('travel-vouchers.create', $travelGroup->id) }}" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-richtext"></i> Create Voucher</a>
