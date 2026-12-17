@@ -6,37 +6,42 @@
 <style>
     /* Custom styles for the new dashboard */
     .hero-card {
-        background: linear-gradient(135deg, #2b2c68 0%, #484baf 100%);
-        color: white;
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 2rem;
+        padding: 1.75rem 2rem;
         position: relative;
         overflow: hidden;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
     }
     .hero-date-badge {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: white;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #475569;
         padding: 0.4rem 1rem;
         border-radius: 20px;
         font-size: 0.85rem;
+        font-weight: 500;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
     }
     .hero-btn {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: white;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
         border-radius: 20px;
         padding: 0.5rem 1.25rem;
         font-size: 0.9rem;
+        font-weight: 500;
         transition: all 0.2s;
     }
     .hero-btn:hover {
-        background: rgba(255, 255, 255, 0.2);
-        color: white;
+        background: #eef2ff;
+        border-color: #c7d2fe;
+        color: #3730a3;
     }
     
     .stat-card {
