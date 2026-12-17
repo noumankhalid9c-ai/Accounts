@@ -128,6 +128,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/travel-vouchers/{travel_voucher}', [\App\Http\Controllers\TravelVoucherController::class, 'destroy'])->name('travel-vouchers.destroy');
     Route::get('/travel-vouchers/{travel_voucher}/print', [\App\Http\Controllers\TravelVoucherController::class, 'print'])->name('travel-vouchers.print');
 
+    // Hotel Vouchers (Standalone Hotel-only Vouchers)
+    Route::resource('hotel-vouchers', \App\Http\Controllers\HotelVoucherController::class);
+    Route::get('/hotel-vouchers/{hotel_voucher}/print', [\App\Http\Controllers\HotelVoucherController::class, 'print'])->name('hotel-vouchers.print');
+
     Route::get('/settings', [\App\Http\Controllers\SecuritySettingController::class, 'index'])->name('settings.index');
 
     // Desktop Software & Dual Local/Online Sync Center

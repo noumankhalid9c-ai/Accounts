@@ -42,6 +42,10 @@
                 <i class="bi bi-airplane-engines-fill"></i>
                 <span>Groups / Travel</span>
             </a>
+            <a href="{{ route('hotel-vouchers.index') }}" class="nav-link {{ request()->routeIs('hotel-vouchers.*') ? 'active' : '' }}">
+                <i class="bi bi-building-check"></i>
+                <span>Hotel Vouchers</span>
+            </a>
             @endif
 
             @if($isSuper || $u->canDo('b2b.view'))
