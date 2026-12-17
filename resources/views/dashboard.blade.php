@@ -142,12 +142,12 @@
                 </div>
             </div>
             <h2 class="fw-bold mb-2">Good afternoon, {{ Auth::user()->name ?? 'Nouman Khalid' }}! 👋</h2>
-            <p class="text-white-50 mb-0">Welcome to Madina Shareef Travels & Tours &bull; Financial & Operations Management Suite.</p>
+            <p class="text-muted mb-0">Welcome to Madina Shareef Travels & Tours &bull; Financial & Operations Management Suite.</p>
         </div>
-        <div class="d-flex gap-2 mt-4 mt-md-0 flex-wrap">
-            <a href="{{ route('clients.create') }}" class="btn hero-btn text-decoration-none"><i class="bi bi-person-plus me-2"></i>Add Client</a>
-            <a href="{{ route('bookings.create') }}" class="btn hero-btn text-decoration-none"><i class="bi bi-calendar-plus me-2"></i>New Booking</a>
-            <a href="{{ route('petty_cash.daily') }}" class="btn hero-btn text-decoration-none"><i class="bi bi-plus-circle me-2"></i>Daily Cash / Expense</a>
+        <div class="d-flex gap-2 mt-4 mt-md-0 flex-nowrap">
+            <a href="{{ route('clients.create') }}" class="btn hero-btn text-decoration-none text-nowrap"><i class="bi bi-person-plus me-2"></i>Add Client</a>
+            <a href="{{ route('bookings.create') }}" class="btn hero-btn text-decoration-none text-nowrap"><i class="bi bi-calendar-plus me-2"></i>New Booking</a>
+            <a href="{{ route('petty_cash.daily') }}" class="btn hero-btn text-decoration-none text-nowrap"><i class="bi bi-plus-circle me-2"></i>Daily Cash / Expense</a>
     </div>
 </div>
 
