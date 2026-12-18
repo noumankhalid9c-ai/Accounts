@@ -43,6 +43,7 @@ class TravelGroupController extends Controller
             'return_date' => 'nullable|date',
             'group_leader' => 'nullable|string',
             'status' => 'required|string',
+            'vendor' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
         
@@ -278,6 +279,7 @@ class TravelGroupController extends Controller
             'return_date' => 'nullable|date',
             'group_leader' => 'nullable|string',
             'status' => 'required|string',
+            'vendor' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
 

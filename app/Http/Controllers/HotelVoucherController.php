@@ -42,6 +42,7 @@ class HotelVoucherController extends Controller
             'whatsapp' => 'nullable|string|max:100',
             'city' => 'nullable|string|max:100',
             'hotel_name' => 'required|string|max:255',
+            'view_type' => 'nullable|string|max:100',
             'room_type' => 'nullable|string|max:100',
             'meal_plan' => 'nullable|string|max:100',
             'check_in_date' => 'nullable|date',
@@ -49,6 +50,7 @@ class HotelVoucherController extends Controller
             'nights' => 'nullable|integer|min:0',
             'rooms_count' => 'nullable|integer|min:1',
             'hotel_confirmation' => 'nullable|string|max:100',
+            'vendor' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
 
@@ -81,6 +83,7 @@ class HotelVoucherController extends Controller
             'whatsapp' => 'nullable|string|max:100',
             'city' => 'nullable|string|max:100',
             'hotel_name' => 'required|string|max:255',
+            'view_type' => 'nullable|string|max:100',
             'room_type' => 'nullable|string|max:100',
             'meal_plan' => 'nullable|string|max:100',
             'check_in_date' => 'nullable|date',
@@ -88,6 +91,7 @@ class HotelVoucherController extends Controller
             'nights' => 'nullable|integer|min:0',
             'rooms_count' => 'nullable|integer|min:1',
             'hotel_confirmation' => 'nullable|string|max:100',
+            'vendor' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
 

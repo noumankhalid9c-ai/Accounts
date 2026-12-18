@@ -64,9 +64,13 @@
                             <label class="form-label fw-semibold">City</label>
                             <input type="text" name="city" class="form-control" placeholder="e.g. Makkah, Madinah, Dubai" value="{{ old('city') }}">
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-5">
                             <label class="form-label fw-semibold">Hotel Name *</label>
                             <input type="text" name="hotel_name" class="form-control" placeholder="e.g. Swissotel Makkah" value="{{ old('hotel_name') }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">View</label>
+                            <input type="text" name="view_type" class="form-control" placeholder="e.g. Haram View, City View" value="{{ old('view_type') }}">
                         </div>
 
                         <div class="col-md-4">
@@ -99,7 +103,11 @@
                             <label class="form-label fw-semibold">Hotel Confirmation #</label>
                             <input type="text" name="hotel_confirmation" class="form-control" placeholder="Optional confirmation #" value="{{ old('hotel_confirmation') }}">
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Vendor <span class="badge bg-light text-secondary border">Office Only</span></label>
+                            <input type="text" name="vendor" class="form-control" placeholder="Vendor / Supplier name" value="{{ old('vendor') }}">
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Notes / Special Instructions</label>
                             <input type="text" name="notes" class="form-control" placeholder="Optional notes..." value="{{ old('notes') }}">
                         </div>

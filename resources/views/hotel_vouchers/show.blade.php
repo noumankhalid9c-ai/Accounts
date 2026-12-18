@@ -106,7 +106,13 @@
                     <strong>{{ $hotelVoucher->hotel_confirmation ?: '-' }}</strong>
                 </div>
             </div>
-            <div class="col-md-8">
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <small class="text-muted d-block">Vendor (Office Only)</small>
+                    <strong>{{ $hotelVoucher->vendor ?: '-' }}</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
                 <div class="p-3 border rounded-3">
                     <small class="text-muted d-block">Notes / Special Instructions</small>
                     <strong>{{ $hotelVoucher->notes ?: '-' }}</strong>

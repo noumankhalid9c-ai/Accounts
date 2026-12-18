@@ -17,6 +17,7 @@ class HotelVoucher extends Model
         'whatsapp',
         'city',
         'hotel_name',
+        'view_type',
         'room_type',
         'meal_plan',
         'check_in_date',
@@ -24,6 +25,7 @@ class HotelVoucher extends Model
         'nights',
         'rooms_count',
         'hotel_confirmation',
+        'vendor',
         'notes',
         'created_by',
     ];

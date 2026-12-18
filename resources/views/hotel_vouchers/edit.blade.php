@@ -65,9 +65,13 @@
                             <label class="form-label fw-semibold">City</label>
                             <input type="text" name="city" class="form-control" value="{{ old('city', $hotelVoucher->city) }}">
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-5">
                             <label class="form-label fw-semibold">Hotel Name *</label>
                             <input type="text" name="hotel_name" class="form-control" value="{{ old('hotel_name', $hotelVoucher->hotel_name) }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">View</label>
+                            <input type="text" name="view_type" class="form-control" value="{{ old('view_type', $hotelVoucher->view_type) }}">
                         </div>
 
                         <div class="col-md-4">
@@ -100,7 +104,11 @@
                             <label class="form-label fw-semibold">Hotel Confirmation #</label>
                             <input type="text" name="hotel_confirmation" class="form-control" value="{{ old('hotel_confirmation', $hotelVoucher->hotel_confirmation) }}">
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Vendor <span class="badge bg-light text-secondary border">Office Only</span></label>
+                            <input type="text" name="vendor" class="form-control" value="{{ old('vendor', $hotelVoucher->vendor) }}">
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Notes / Special Instructions</label>
                             <input type="text" name="notes" class="form-control" value="{{ old('notes', $hotelVoucher->notes) }}">
                         </div>
