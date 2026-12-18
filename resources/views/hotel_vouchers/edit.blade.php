@@ -106,7 +106,12 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Vendor <span class="badge bg-light text-secondary border">Office Only</span></label>
-                            <input type="text" name="vendor" class="form-control" value="{{ old('vendor', $hotelVoucher->vendor) }}">
+                            <input type="text" name="vendor" list="vendors_list" class="form-control" placeholder="Select or type vendor..." value="{{ old('vendor', $hotelVoucher->vendor) }}">
+                            <datalist id="vendors_list">
+                                @foreach(\App\Models\B2bAgent::orderBy('company_name')->pluck('company_name')->merge(\App\Models\HotelVoucher::whereNotNull('vendor')->distinct()->pluck('vendor'))->merge(\App\Models\TravelGroup::whereNotNull('vendor')->distinct()->pluck('vendor'))->unique()->filter() as $v)
+                                    <option value="{{ $v }}">
+                                @endforeach
+                            </datalist>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Notes / Special Instructions</label>

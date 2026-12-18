@@ -58,7 +58,13 @@
                         <x-form.input name="group_leader" label="Group Leader / Guide" value="{{ old('group_leader', $travelGroup->group_leader) }}" />
                     </div>
                     <div class="col-12 col-md-6">
-                        <x-form.input name="vendor" label="Vendor (Office Use Only)" value="{{ old('vendor', $travelGroup->vendor) }}" placeholder="Supplier / Vendor name (Not in Print)" />
+                        <label class="form-label fw-semibold small text-muted">Vendor (Office Use Only)</label>
+                        <input type="text" name="vendor" list="vendors_list" class="form-control" value="{{ old('vendor', $travelGroup->vendor) }}" placeholder="Select or type vendor (Not in Print)">
+                        <datalist id="vendors_list">
+                            @foreach(\App\Models\B2bAgent::orderBy('company_name')->pluck('company_name')->merge(\App\Models\HotelVoucher::whereNotNull('vendor')->distinct()->pluck('vendor'))->merge(\App\Models\TravelGroup::whereNotNull('vendor')->distinct()->pluck('vendor'))->unique()->filter() as $v)
+                                <option value="{{ $v }}">
+                            @endforeach
+                        </datalist>
                     </div>
                     <div class="col-12">
                         <div class="mb-3">
