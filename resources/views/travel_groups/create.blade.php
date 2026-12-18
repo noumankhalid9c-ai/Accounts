@@ -55,6 +55,9 @@
                     <div class="col-12 col-md-6">
                         <x-form.input name="group_leader" label="Group Leader / Guide" value="{{ old('group_leader') }}" />
                     </div>
+                    <div class="col-12 col-md-6">
+                        <x-form.input name="vendor" label="Vendor (Office Use Only)" value="{{ old('vendor') }}" placeholder="Supplier / Vendor name (Not in Print)" />
+                    </div>
                     <div class="col-12">
                         <div class="mb-3">
                             <label class="form-label fw-medium text-dark small">Notes</label>
